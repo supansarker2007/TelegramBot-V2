@@ -84,9 +84,11 @@ async function handleMessage(message) {
   }
 
   const supportMatch = text.match(/^\/support(?:@\w+)?(?:\s+([\s\S]+))?$/i);
-  if (supportMatch) {
-    if (!privateChat) return sendText(chatId, 'For privacy, please send /support in my private chat.');
-    const issue = String(supportMatch[1] || '').trim();
+  // Accept both /support Your message and ordinary private-chat text.
+  const isSupportMessage = Boolean(supportMatch) || (!text.startsWith('/') && text.length > 0);
+  if (isSupportMessage) {
+    if (!privateChat) return sendText(chatId, 'For privacy, please send me a private message.');
+    const issue = String(supportMatch ? (supportMatch[1] || '') : text).trim();
     if (issue.length < 3) return sendText(chatId, 'Please include your question. Example:\n/support I need help with...');
     if (issue.length > 2000) return sendText(chatId, 'Please keep your support message under 2000 characters.');
     if (!ADMIN_API_URL || !INTERNAL_API_SECRET) {
