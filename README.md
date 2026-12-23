@@ -1,0 +1,1 @@
+Mobile: unzip, upload index.js and package.json to root of GitHub repo. Render New > Web Service, connect repository, runtime Node, build npm install, start npm start, Free. Set BOT_TOKEN and WEBHOOK_SECRET in Render Environment. Render automatically supplies RENDER_EXTERNAL_URL. Do not upload token to GitHub! Free web service sleeps after inactivity.
