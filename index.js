@@ -127,9 +127,15 @@ async function handleMessage(message) {
 
 app.post('/webhook', (req, res) => {
   if (req.get('X-Telegram-Bot-Api-Secret-Token') !== WEBHOOK_SECRET) {
+    console.error('Rejected webhook request: Telegram secret header mismatch.');
     return res.sendStatus(403);
   }
   const message = req.body?.message;
+  console.log('Telegram update received:', JSON.stringify({
+    updateId: req.body?.update_id,
+    chatType: message?.chat?.type,
+    textPresent: typeof message?.text === 'string'
+  }));
   res.sendStatus(200);
   if (message) {
     handleMessage(message).catch((error) => {
@@ -142,11 +148,21 @@ app.post('/webhook', (req, res) => {
 app.listen(PORT, '0.0.0.0', async () => {
   console.log(`GS6 support server listening on ${PORT}`);
   try {
+    const me = await telegram('getMe', {});
+    console.log('Telegram bot identity verified:', me.result?.username || 'unknown');
     await telegram('setWebhook', {
       url: WEBHOOK_URL,
       secret_token: WEBHOOK_SECRET,
       allowed_updates: ['message']
     });
+    const info = await telegram('getWebhookInfo', {});
+    console.log('Webhook check:', JSON.stringify({
+      url: info.result?.url,
+      pending_update_count: info.result?.pending_update_count,
+      last_error_date: info.result?.last_error_date,
+      last_error_message: info.result?.last_error_message,
+      allowed_updates: info.result?.allowed_updates
+    }));
     console.log('GS6 Telegram webhook registered.');
   } catch (error) {
     console.error('Webhook registration failed:', error.message);
